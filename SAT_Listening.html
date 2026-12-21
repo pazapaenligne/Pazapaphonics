@@ -101,6 +101,12 @@ body::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A
 .modes .pair{height:clamp(44px,7vw,76px);max-width:100%;object-fit:contain}
 #yes,#no{background:#fff}
 #judge img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+/* smaller icons */
+.modes button{width:min(160px,28vw);min-height:clamp(88px,12vw,112px);padding:10px 8px}
+.modes .art{width:88%;max-height:84px}
+.modes .pair{height:clamp(32px,4.5vw,50px)}
+#judge button{width:80px;height:80px;padding:14px}
+@media (max-height:520px) and (min-width:701px){#judge button{width:64px;height:64px;padding:11px}}
 </style></head><body>
 
 <main id="start" class="screen on">
