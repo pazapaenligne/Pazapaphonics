@@ -263,7 +263,7 @@ function screen(title){app.classList.remove('cover');document.body.dataset.a=sta
 function go(a,i){state.a=a;state.i=i;save();[start,findWord,choose,hearIt,fill,finish][a===0?0:a]()}
 
 /* ---------- 1 Listen and discover ---------- */
-function start(){
+function start(resume){
   screen('');
   const title=app.querySelector('h1'),hello=document.getElementById('said');
   app.classList.add('cover');
@@ -273,7 +273,7 @@ function start(){
   const rows=CONFIG.discover.sentences.map(([clip,pic])=>{
     const r=el('div','sentence'),w=el('span','word',I_SVG.replace('<svg ','<svg style="height:48px" '));
     const show=()=>{w.style.visibility='visible';r.classList.add('glow');return()=>r.classList.remove('glow')};
-    add(r,box('art',pic),w,ctl('Play the sentence','replay',()=>say([[clip,show]])));
+    add(r,box('art',pic),w,ctl('Play the sentence','replay',()=>say([[clip,show]],{rate:.8})));
     add(list,r);return{clip,show};
   });
   const next=ctl('Next activity','play',()=>go(1,0));next.style.visibility='hidden';
@@ -285,12 +285,19 @@ function start(){
     show1(stage);
     for(const [clip,pic] of CONFIG.discover.sounds){if(!has(pic))continue;stage.innerHTML='';stage.appendChild(art(pic));if(!await say([clip]))return}
     show1(list);
-    if(!await say(rows.map(r=>[r.clip,r.show])))return;
+    for(const r of rows){
+      const here=run;
+      if(!await say([[r.clip,r.show]],{rate:.8}))return;
+      const mine=seq;await new Promise(ok=>setTimeout(ok,2000));
+      if(here!==run)return;
+      if(mine!==seq)break;
+    }
     next.style.visibility='visible';
   }
   const controls=el('div','row');
   const cover=el('div','coverrow');
   const begin=ctl('Start listening','play',()=>{
+    if(resume){go(state.a,state.i);return}
     cover.remove();app.classList.remove('cover');title.textContent='Welcome, little learners!';
     hello.innerHTML='Today our sight word is <b>THE</b>.';hello.style.visibility='visible';
     add(app,big,stage,list,controls);add(controls,ctl('Listen again','replay',all),next);all();
@@ -429,12 +436,8 @@ function finish(){
 }
 
 /* ---------- start / resume ---------- */
-(function(){
-  if(state.a===0)return start();
-  if(state.a===5)return finish();
-  screen('Listen and find');
-  add(app,box('scene','intro'),ctl('Carry on','play',()=>go(state.a,state.i)));
-})();
+if(state.a===5){state.a=0;state.i=0;delete state.h}
+start(state.a>0);
 </script>
 </body>
 </html>
