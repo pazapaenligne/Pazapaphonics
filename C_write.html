@@ -226,6 +226,10 @@ const melanger = t => { const a = t.slice(); for(let i=a.length-1;i>0;i--){ cons
 const Son = (function(){
   let el = null, fin = null, filet = null, libres = [];
   const DELAI_SECOURS = 20000;      /* secours seulement : si un fichier ne se charge pas ou ne signale jamais sa fin, on ne bloque pas l'enfant */
+  /* one single player for every sound: phones only allow sound from a player that was started by a tap */
+  const lecteur = new Audio(); let ouvert = false;
+  const debloquer = ()=>{ if(ouvert || el) return; ouvert = true; lecteur.src = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='; const p = lecteur.play(); if(p && p.catch) p.catch(()=>{ ouvert = false; }); };
+  window.addEventListener('click',debloquer,true); window.addEventListener('touchend',debloquer,true);
   function liberer(){ const l = libres; libres = []; l.forEach(f=>f()); }
   function stopper(){ clearTimeout(filet); filet = null; if(el){ try{ el.pause(); }catch(_){} el.onended = el.onerror = null; el = null; } if(fin){ const f = fin; fin = null; f(); } }
   function arreter(){ stopper(); liberer(); }
@@ -233,8 +237,8 @@ const Son = (function(){
     stopper();
     if(!src){ liberer(); return Promise.resolve(); }
     return new Promise(res=>{
-      const a = new Audio(src); el = a; fin = res;
-      const fini = ()=>{ clearTimeout(filet); filet = null; if(el===a){ el = null; } if(fin===res){ fin = null; } res(); liberer(); };   /* la fin RÉELLE (ended) fait avancer la suite */
+      const a = lecteur; a.src = src; el = a; fin = res; ouvert = true;
+      const fini = ()=>{ if(fin!==res) return; clearTimeout(filet); filet = null; if(el===a){ el = null; } if(fin===res){ fin = null; } res(); liberer(); };   /* la fin RÉELLE (ended) fait avancer la suite */
       a.onended = a.onerror = fini;
       filet = setTimeout(fini, DELAI_SECOURS);
       const p = a.play(); if(p && p.catch) p.catch(fini);
@@ -534,6 +538,7 @@ if(window.ResizeObserver) new ResizeObserver(envoyerHauteur).observe(document.bo
 window.addEventListener('load',envoyerHauteur);
 
 accueil();
+Son.jouer(AUDIO.accueil);   /* welcome: plays at once where the browser allows it, otherwise with the Listen button */
 })();
 </script>
 </body>
